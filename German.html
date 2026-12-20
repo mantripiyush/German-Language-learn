@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wortschatz — Pastel German Learning</title>
+
+  <!-- Rounded Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- PDF.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — Soft Pastel Palette & Optional Dark Pastel
+       ============================================================ */
+    :root {
+      --bg: #FFF9F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F7F1FC;
+      --text: #2D2638;
+      --text-muted: #685E78;
+      --border: #E8DFF0;
+
+      --lavender: #CDB4DB;
+      --lavender-dark: #A584BA;
+      --pink: #FFC8DD;
+      --pink-dark: #E091B0;
+      --sky: #BDE0FE;
+      --sky-dark: #7FB6E8;
+      --mint: #B5EAD7;
+      --mint-dark: #6CC4A5;
+      --butter: #FFF1B6;
+      --butter-dark: #E2C75C;
+      --peach: #FFDAC1;
+      --peach-dark: #E6A982;
+
+      --good: #2E8B57;
+      --good-bg: #D9F7EA;
+      --bad: #C0395B;
+      --bad-bg: #FFE3EA;
+
+      --radius: 22px;
+      --radius-sm: 14px;
+      --shadow: 0 8px 24px rgba(82, 58, 108, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #231E2E;
+      --surface: #2F283E;
+      --surface-soft: #3A324D;
+      --text: #F6F0FC;
+      --text-muted: #C2B6D6;
+      --border: #4B4063;
+      --good-bg: #22443A;
+      --good: #8DF0C5;
+      --bad-bg: #4E2735;
+      --bad: #FF9CB4;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Floating pastel clouds background */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .cloud {
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0.35;
+      filter: blur(2px);
+      animation: floatSlow 14s ease-in-out infinite;
+    }
+    .cloud.c1 { width: 220px; height: 90px; background: var(--lavender); top: 6%; left: -40px; }
+    .cloud.c2 { width: 180px; height: 70px; background: var(--sky); top: 28%; right: -30px; animation-delay: -5s; }
+    .cloud.c3 { width: 240px; height: 100px; background: var(--pink); bottom: 14%; left: 10%; animation-delay: -9s; }
+    .cloud.c4 { width: 160px; height: 64px; background: var(--butter); bottom: 26%; right: 12%; animation-delay: -3s; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-14px) translateX(10px); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: -0.3px;
+    }
+    .brand-badge {
+      background: var(--lavender);
+      color: #2D2638;
+      width: 38px; height: 38px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 3px 0 var(--lavender-dark);
+    }
+    .top-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+    .pill.streak { background: var(--peach); color: #2D2638; border-color: var(--peach-dark); }
+    .pill.xp { background: var(--butter); color: #2D2638; border-color: var(--butter-dark); }
+    .pill.hearts { background: var(--pink); color: #2D2638; border-color: var(--pink-dark); }
+
+    /* Desktop Navigation */
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 720px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none !important; }
+      body { padding-bottom: 32px; }
+    }
+
+    /* Bottom Navigation (Mobile-first) */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, color 0.15s;
+    }
+    .nav-btn .ico { font-size: 1.25rem; }
+    .nav-btn.active {
+      background: var(--lavender);
+      color: #2D2638;
+      box-shadow: 0 3px 0 var(--lavender-dark);
+    }
+    .desktop-nav .nav-btn {
+      flex-direction: row;
+      font-size: 0.95rem;
+      padding: 10px 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+    }
+    .desktop-nav .nav-btn.active {
+      background: var(--lavender);
+      border-color: var(--lavender-dark);
+      box-shadow: 0 3px 0 var(--lavender-dark);
+    }
+
+    /* Cards & Chunky 3D Buttons */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      border: none;
+      border-radius: 18px;
+      padding: 12px 20px;
+      cursor: pointer;
+      color: #2D2638;
+      background: var(--lavender);
+      box-shadow: 0 4px 0 var(--lavender-dark);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:hover { filter: brightness(1.03); }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--lavender-dark); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.mint { background: var(--mint); box-shadow: 0 4px 0 var(--mint-dark); }
+    .btn.mint:active { box-shadow: 0 1px 0 var(--mint-dark); }
+    .btn.sky { background: var(--sky); box-shadow: 0 4px 0 var(--sky-dark); }
+    .btn.sky:active { box-shadow: 0 1px 0 var(--sky-dark); }
+    .btn.pink { background: var(--pink); box-shadow: 0 4px 0 var(--pink-dark); }
+    .btn.pink:active { box-shadow: 0 1px 0 var(--pink-dark); }
+    .btn.butter { background: var(--butter); box-shadow: 0 4px 0 var(--butter-dark); }
+    .btn.butter:active { box-shadow: 0 1px 0 var(--butter-dark); }
+    .btn.peach { background: var(--peach); box-shadow: 0 4px 0 var(--peach-dark); }
+    .btn.peach:active { box-shadow: 0 1px 0 var(--peach-dark); }
+    .btn.ghost {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+    }
+    .btn.sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 13px; }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mascot */
+    .mascot-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .mascot {
+      width: 72px; height: 72px;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+    .mascot.happy { animation: bounce 0.55s ease; }
+    .mascot.sad { animation: shake 0.45s ease; }
+    .mascot.celebrate { animation: wiggle 0.6s ease infinite; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-12px) scale(1.06); }
+      70% { transform: translateY(-4px) scale(0.98); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-4deg); }
+      75% { transform: translateX(7px) rotate(4deg); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(-8px); }
+    }
+    .speech-bubble {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+    }
+
+    /* Winding Skill Path */
+    .path-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 0 28px;
+    }
+    .path-node-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .path-node {
+      width: 82px; height: 82px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+      color: #2D2638;
+      background: var(--mint);
+      box-shadow: 0 7px 0 var(--mint-dark), 0 12px 20px rgba(0,0,0,0.08);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .path-node:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--mint-dark); }
+    .path-node.locked {
+      background: var(--border);
+      box-shadow: 0 7px 0 #cfc3dc;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .path-node.done {
+      background: var(--butter);
+      box-shadow: 0 7px 0 var(--butter-dark);
+    }
+    .path-label {
+      margin-top: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: var(--surface);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+    }
+
+    /* Upload Dropzone */
+    .dropzone {
+      border: 3px dashed var(--lavender-dark);
+      background: var(--surface-soft);
+      border-radius: var(--radius);
+      padding: 34px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .dropzone.dragover { background: var(--sky); transform: scale(1.01); }
+    .dropzone .big-ico { font-size: 2.6rem; margin-bottom: 8px; }
+
+    /* Inputs & Tables */
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      width: 100%;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--lavender-dark); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1.5px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #2D2638;
+    }
+    .tag.new { background: var(--sky); }
+    .tag.learning { background: var(--butter); }
+    .tag.familiar { background: var(--lavender); }
+    .tag.mastered { background: var(--mint); }
+    .tag.der { background: var(--sky); }
+    .tag.die { background: var(--pink); }
+    .tag.das { background: var(--mint); }
+
+    /* Lesson Modal / Stage */
+    .lesson-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .lesson-overlay.active { display: flex; }
+    .lesson-inner {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px 140px;
+      flex: 1;
+    }
+    .lesson-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--sky));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .prompt-word {
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 10px 0 6px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (min-width: 520px) {
+      .options-grid.two { grid-template-columns: 1fr 1fr; }
+      .options-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .opt-btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 4px 0 var(--border);
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+    }
+    .opt-btn:hover { background: var(--surface-soft); }
+    .opt-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
+    .opt-btn.selected { border-color: var(--sky-dark); background: var(--sky); color: #2D2638; }
+    .opt-btn.correct { border-color: var(--mint-dark); background: var(--mint); color: #2D2638; animation: bounce 0.4s; }
+    .opt-btn.wrong { border-color: var(--pink-dark); background: var(--pink); color: #2D2638; animation: shake 0.4s; }
+
+    /* Flashcard flip */
+    .flashcard {
+      perspective: 1000px;
+      height: 210px;
+      margin: 16px 0;
+      cursor: pointer;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%; height: 100%;
+      transition: transform 0.55s;
+      transform-style: preserve-3d;
+    }
+    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius);
+      border: 3px solid var(--lavender-dark);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .flashcard-back { transform: rotateY(180deg); background: var(--butter); color: #2D2638; border-color: var(--butter-dark); }
+
+    /* Feedback bar */
+    .feedback-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+      z-index: 70;
+      display: none;
+      border-top: 3px solid transparent;
+    }
+    .feedback-bar.show { display: block; animation: slideUp 0.2s ease; }
+    .feedback-bar.good { background: var(--good-bg); border-color: var(--mint-dark); color: var(--good); }
+    .feedback-bar.bad { background: var(--bad-bg); border-color: var(--pink-dark); color: var(--bad); }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .feedback-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Stats Grid & Calendar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 600px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box {
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      color: #2D2638;
+      text-align: center;
+      font-weight: 800;
+    }
+    .stat-box .num { font-size: 1.8rem; font-weight: 900; line-height: 1.1; }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .cal-day.hit { background: var(--mint); color: #2D2638; border-color: var(--mint-dark); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      z-index: 100;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .spacer { flex: 1; }
+    .muted { color: var(--text-muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="bg-decor">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="cloud c4"></div>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🥨</div>
+        <span>Wortschatz</span>
+      </div>
+      <div class="top-stats">
+        <span class="pill streak" title="Daily Streak">🔥 <span id="stat-streak">0</span></span>
+        <span class="pill xp" title="XP & Level">⭐ <span id="stat-xp">0</span> XP · Lv <span id="stat-level">1</span></span>
+        <span class="pill hearts" title="Hearts per Lesson">❤️ <span id="stat-hearts">5</span></span>
+        <button class="btn sm ghost" id="theme-toggle" title="Toggle Light / Dark Pastel">🌙</button>
+      </div>
+    </header>
+
+    <!-- DESKTOP NAV -->
+    <nav class="desktop-nav">
+      <button class="nav-btn active" data-view="learn"><span class="ico">🗺️</span> Learn</button>
+      <button class="nav-btn" data-view="review"><span class="ico">🔄</span> Review</button>
+      <button class="nav-btn" data-view="words"><span class="ico">📚</span> Words</button>
+      <button class="nav-btn" data-view="profile"><span class="ico">👤</span> Profile</button>
+    </nav>
+
+    <!-- ============ VIEW: LEARN (SKILL PATH) ============ -->
+    <section id="view-learn" class="view active">
+      <div class="card">
+        <div class="mascot-wrap">
+          <div id="home-mascot"></div>
+          <div class="speech-bubble" id="home-greeting">Hallo! Pick a node on your path, or upload a PDF to add new German words.</div>
+        </div>
+        <div class="row">
+          <button class="btn sky" id="open-upload-btn">📄 Upload PDF(s)</button>
+          <button class="btn mint" id="daily-review-btn">🔄 Daily Review (<span id="due-count">0</span>)</button>
+          <div class="spacer"></div>
+          <span class="muted">Daily goal: <strong id="goal-progress">0 / 20</strong> XP</span>
+        </div>
+      </div>
+
+      <!-- Inline Upload & Review Drawer -->
+      <div id="upload-panel" class="card" style="display:none;">
+        <div class="row" style="margin-bottom:10px;">
+          <h3>📄 Import German Vocabulary from PDF</h3>
+          <div class="spacer"></div>
+          <button class="btn sm ghost" id="close-upload-btn">✕ Close</button>
+        </div>
+        <div id="dropzone" class="dropzone">
+          <div class="big-ico">📥</div>
+          <div style="font-weight:900; font-size:1.1rem;">Drop one or more PDFs here, or click to browse</div>
+          <div class="muted">Supports glossary tables (e.g., "der Kindergarten, -e | kindergarten"), dash pairs ("Haus – house"), or plain German text (via Gemini API).</div>
+          <input type="file" id="pdf-input" accept="application/pdf" multiple style="display:none;" />
+        </div>
+        <div id="upload-status" class="muted" style="margin-top:10px; font-weight:700;"></div>
+
+        <!-- Review Extracted List -->
+        <div id="extracted-review" style="display:none; margin-top:16px;">
+          <div class="row" style="margin-bottom:10px;">
+            <h4>Review Extracted Words (<span id="extracted-count">0</span>)</h4>
+            <div class="spacer"></div>
+            <button class="btn sm peach" id="add-extracted-row">+ Add Row</button>
+            <button class="btn sm mint" id="save-extracted-btn">✅ Save to Word Bank</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Article</th><th>German</th><th>Plural</th><th>English</th><th>Type</th><th>Example</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="extracted-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Winding Skill Path -->
+      <div class="card">
+        <div class="row" style="margin-bottom:6px;">
+          <h3>Your Skill Path</h3>
+          <div class="spacer"></div>
+          <span class="muted">Lessons of ~8 words · Unlock sequentially</span>
+        </div>
+        <div id="skill-path" class="path-container"></div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: REVIEW ============ -->
+    <section id="view-review" class="view">
+      <div class="card">
+        <h3>🔄 Spaced Repetition Review</h3>
+        <p class="muted" style="margin:6px 0 14px;">Weak words come back more often. Strength levels progress from <strong>New → Learning → Familiar → Mastered</strong>.</p>
+        <div class="stats-grid">
+          <div class="stat-box" style="background:var(--sky);"><div class="num" id="rev-new">0</div>New</div>
+          <div class="stat-box" style="background:var(--butter);"><div class="num" id="rev-learning">0</div>Learning</div>
+          <div class="stat-box" style="background:var(--lavender);"><div class="num" id="rev-familiar">0</div>Familiar</div>
+          <div class="stat-box" style="background:var(--mint);"><div class="num" id="rev-mastered">0</div>Mastered</div>
+        </div>
+        <button class="btn mint" id="start-review-btn">🚀 Start Daily Review</button>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: WORD BANK ============ -->
+    <section id="view-words" class="view">
+      <div class="card">
+        <div class="row" style="margin-bottom:12px;">
+          <h3>📚 Word Bank (<span id="word-total">0</span>)</h3>
+          <div class="spacer"></div>
+          <button class="btn sm sky" id="open-add-word-btn">+ Add Word</button>
+          <button class="btn sm pink" id="clear-words-btn">🗑️ Reset</button>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="word-search" placeholder="Search German or English..." style="flex:2; min-width:180px;" />
+          <select id="word-filter" style="flex:1; min-width:130px;">
+            <option value="all">All levels</option>
+            <option value="new">New</option>
+            <option value="learning">Learning</option>
+            <option value="familiar">Familiar</option>
+            <option value="mastered">Mastered</option>
+          </select>
+        </div>
+        <div id="add-word-form" style="display:none; background:var(--surface-soft); padding:14px; border-radius:16px; margin-bottom:14px;">
+          <div class="options-grid three" style="margin-top:0;">
+            <select id="new-article"><option value="">(no article)</option><option value="der">der</option><option value="die">die</option><option value="das">das</option></select>
+            <input type="text" id="new-german" placeholder="German word *" />
+            <input type="text" id="new-plural" placeholder="Plural (e.g. -e)" />
+            <input type="text" id="new-english" placeholder="English meaning *" />
+            <select id="new-type"><option value="noun">noun</option><option value="verb">verb</option><option value="adj">adjective</option><option value="phrase">phrase</option><option value="other">other</option></select>
+            <input type="text" id="new-example" placeholder="Simple example sentence" />
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn sm mint" id="confirm-add-word">Save Word</button>
+            <button class="btn sm ghost" id="cancel-add-word">Cancel</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>German</th><th>English</th><th>Plural / Type</th><th>Strength</th><th></th></tr>
+            </thead>
+            <tbody id="word-bank-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: PROFILE & SETTINGS ============ -->
+    <section id="view-profile" class="view">
+      <div class="stats-grid">
+        <div class="stat-box" style="background:var(--butter);"><div class="num" id="prof-xp">0</div>Total XP</div>
+        <div class="stat-box" style="background:var(--peach);"><div class="num" id="prof-streak">0</div>Day Streak</div>
+        <div class="stat-box" style="background:var(--mint);"><div class="num" id="prof-learned">0</div>Learned</div>
+        <div class="stat-box" style="background:var(--sky);"><div class="num" id="prof-acc">0%</div>Accuracy</div>
+      </div>
+
+      <div class="card">
+        <h3>📅 Streak Calendar (Last 28 Days)</h3>
+        <div id="streak-calendar" class="calendar-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3>⚙️ Settings</h3>
+        <div style="display:grid; gap:14px; margin-top:10px;">
+          <div>
+            <label style="font-weight:800; display:block; margin-bottom:4px;">Daily XP Goal</label>
+            <input type="number" id="goal-input" min="10" max="200" step="10" value="20" />
+          </div>
+          <div>
+            <label style="font-weight:800; display:block; margin-bottom:4px;">Gemini API Key (for plain German PDFs without English translations)</label>
+            <input type="password" id="gemini-key-input" placeholder="Paste your AIza... key here (stored only in your browser)" />
+            <div class="muted" style="margin-top:4px;">Stored locally in <code>localStorage</code>. Never sent anywhere except Google's Gemini API.</div>
+          </div>
+          <div class="row">
+            <button class="btn mint" id="save-settings-btn">💾 Save Settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="learn"><span class="ico">🗺️</span><span>Learn</span></button>
+    <button class="nav-btn" data-view="review"><span class="ico">🔄</span><span>Review</span></button>
+    <button class="nav-btn" data-view="words"><span class="ico">📚</span><span>Words</span></button>
+    <button class="nav-btn" data-view="profile"><span class="ico">👤</span><span>Profile</span></button>
+  </nav>
+
+  <!-- ============ LESSON OVERLAY ============ -->
+  <div id="lesson-overlay" class="lesson-overlay">
+    <div class="lesson-inner">
+      <div class="lesson-header">
+        <button class="btn sm ghost" id="exit-lesson-btn">✕</button>
+        <div class="progress-track"><div id="lesson-progress" class="progress-fill"></div></div>
+        <span class="pill hearts">❤️ <span id="lesson-hearts">5</span></span>
+      </div>
+
+      <div class="mascot-wrap">
+        <div id="lesson-mascot"></div>
+        <div class="speech-bubble" id="lesson-tip">Let's practice!</div>
+      </div>
+
+      <div id="exercise-stage" class="card"></div>
+    </div>
+
+    <div id="feedback-bar" class="feedback-bar">
+      <div class="feedback-inner">
+        <div>
+          <div id="feedback-title" style="font-weight:900; font-size:1.15rem;"></div>
+          <div id="feedback-detail" style="font-weight:700; font-size:0.95rem;"></div>
+        </div>
+        <button id="feedback-next-btn" class="btn mint">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. MASCOT SVG & CONFETTI MICRO-ANIMATIONS
+       ===================================================================== */
+    function renderMascotSVG(mood = 'idle') {
+      const mouth = mood === 'happy' || mood === 'celebrate'
+        ? '<path d="M28 42 Q36 50 44 42" stroke="#2D2638" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        : mood === 'sad'
+          ? '<path d="M29 46 Q36 40 43 46" stroke="#2D2638" stroke-width="3" fill="none" stroke-linecap="round"/>'
+          : '<path d="M31 43 Q36 46 41 43" stroke="#2D2638" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      const eyes = mood === 'happy' || mood === 'celebrate'
+        ? '<path d="M24 31 Q27 26 30 31" stroke="#2D2638" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M42 31 Q45 26 48 31" stroke="#2D2638" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        : '<circle cx="27" cy="30" r="3.5" fill="#2D2638"/><circle cx="45" cy="30" r="3.5" fill="#2D2638"/>';
+      return `
+        <svg class="mascot ${mood}" viewBox="0 0 72 72" aria-label="Wortschatz owl mascot">
+          <ellipse cx="36" cy="40" rx="26" ry="25" fill="#CDB4DB" stroke="#A584BA" stroke-width="3"/>
+          <polygon points="16,22 22,10 30,19" fill="#CDB4DB" stroke="#A584BA" stroke-width="2.5"/>
+          <polygon points="56,22 50,10 42,19" fill="#CDB4DB" stroke="#A584BA" stroke-width="2.5"/>
+          <ellipse cx="36" cy="45" rx="17" ry="15" fill="#FFF9F5"/>
+          <circle cx="20" cy="38" r="4.5" fill="#FFC8DD" opacity="0.8"/>
+          <circle cx="52" cy="38" r="4.5" fill="#FFC8DD" opacity="0.8"/>
+          ${eyes}
+          <polygon points="36,34 32,40 40,40" fill="#FFDAC1" stroke="#E6A982" stroke-width="1.5"/>
+          ${mouth}
+        </svg>`;
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#CDB4DB', '#FFC8DD', '#BDE0FE', '#B5EAD7', '#FFF1B6', '#FFDAC1'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 150,
+        w: 8 + Math.random() * 6,
+        h: 6 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy; p.x += p.vx; p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (++frames < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* =====================================================================
+       2. WORD STORE & STATE (localStorage Persistence + Sample Words)
+       ===================================================================== */
+    const STORAGE_KEY = 'wortschatz_state_v1';
+
+    const SAMPLE_WORDS = [
+      { id: 's1', article: 'die', german: 'Autobahn', plural: '-en', english: 'highway', type: 'noun', example: 'Die Autobahn ist sehr lang.' },
+      { id: 's2', article: 'das', german: 'Butterbrot', plural: '-e', english: 'sandwich', type: 'noun', example: 'Ich esse ein Butterbrot.' },
+      { id: 's3', article: 'die', german: 'Flasche', plural: '-n', english: 'bottle', type: 'noun', example: 'Die Flasche ist voll.' },
+      { id: 's4', article: 'das', german: 'Handtuch', plural: '"-er', english: 'towel', type: 'noun', example: 'Das Handtuch ist blau.' },
+      { id: 's5', article: 'der', german: 'Kindergarten', plural: '"-', english: 'kindergarten', type: 'noun', example: 'Mein Kind geht in den Kindergarten.' },
+      { id: 's6', article: 'der', german: 'Koffer', plural: '-', english: 'suitcase', type: 'noun', example: 'Der Koffer ist schwer.' },
+      { id: 's7', article: 'die', german: 'Nudel', plural: '-n', english: 'noodle', type: 'noun', example: 'Ich koche heute Nudeln.' },
+      { id: 's8', article: 'die', german: 'Sprache', plural: '-n', english: 'language', type: 'noun', example: 'Deutsch ist eine schöne Sprache.' },
+      { id: 's9', article: 'das', german: 'Wort', plural: '"-er', english: 'word', type: 'noun', example: 'Wie heißt das Wort auf Deutsch?' },
+      { id: 's10', article: '', german: 'heißen', plural: '', english: 'to be called', type: 'verb', example: 'Ich heiße Niklas.' },
+      { id: 's11', article: '', german: 'sprechen', plural: '', english: 'to speak', type: 'verb', example: 'Ich spreche Deutsch.' },
+      { id: 's12', article: '', german: 'hören', plural: '', english: 'to hear', type: 'verb', example: 'Ich höre gern Musik.' },
+      { id: 's13', article: '', german: 'lesen', plural: '', english: 'to read', type: 'verb', example: 'Sie liest ein Buch.' },
+      { id: 's14', article: '', german: 'danke', plural: '', english: 'thank you', type: 'phrase', example: 'Gut, danke!' },
+      { id: 's15', article: 'die', german: 'Entschuldigung', plural: '-en', english: 'excuse me / sorry', type: 'noun', example: 'Entschuldigung, wie heißt du?' },
+      { id: 's16', article: 'der', german: 'Name', plural: '-n', english: 'name', type: 'noun', example: 'Mein Name ist Julia.' }
+    ].map(w => ({ ...w, strength: 0, dueAt: 0, seen: 0, correct: 0 }));
+
+    function defaultState() {
+      return {
+        words: [...SAMPLE_WORDS],
+        xp: 0,
+        todayXp: 0,
+        goal: 20,
+        streak: 0,
+        lastStudyDate: '',
+        historyDates: [],
+        unlockedLessons: 1,
+        completedLessons: [],
+        totalAttempts: 0,
+        totalCorrect: 0,
+        geminiKey: '',
+        theme: 'light'
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    /* =====================================================================
+       3. SPACED REPETITION ENGINE
+       ===================================================================== */
+    function strengthLabel(score) {
+      if (score <= 0) return 'new';
+      if (score <= 2) return 'learning';
+      if (score <= 4) return 'familiar';
+      return 'mastered';
+    }
+
+    function updateWordSRS(word, isCorrect) {
+      word.seen = (word.seen || 0) + 1;
+      if (isCorrect) {
+        word.correct = (word.correct || 0) + 1;
+        word.strength = Math.min(6, (word.strength || 0) + 1);
+      } else {
+        word.strength = Math.max(0, (word.strength || 0) - 1);
+      }
+      // Simple SM-2-inspired intervals (in hours)
+      const hours = [0, 4, 12, 24, 72, 168, 336][word.strength] || 0;
+      word.dueAt = Date.now() + hours * 3600 * 1000;
+    }
+
+    function getDueWords() {
+      const now = Date.now();
+      return state.words
+        .filter(w => !w.dueAt || w.dueAt <= now || w.strength < 3)
+        .sort((a, b) => (a.strength || 0) - (b.strength || 0))
+        .slice(0, 10);
+    }
+
+    /* =====================================================================
+       4. PDF PARSING & GEMINI API EXTRACTION
+       ===================================================================== */
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    let extractedBuffer = [];
+
+    async function extractTextFromPDF(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        // Reconstruct lines by grouping items with similar Y coordinates
+        const linesMap = {};
+        for (const item of content.items) {
+          const y = Math.round(item.transform[5] / 5) * 5;
+          if (!linesMap[y]) linesMap[y] = [];
+          linesMap[y].push({ x: item.transform[4], str: item.str });
+        }
+        const sortedY = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+        for (const y of sortedY) {
+          const row = linesMap[y].sort((a, b) => a.x - b.x).map(i => i.str.trim()).filter(Boolean);
+          if (row.length) fullText += row.join('  |  ') + '\n';
+        }
+      }
+      return fullText;
+    }
+
+    function parsePairsFromText(text) {
+      const results = [];
+      const seen = new Set();
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const skipRe = /^(glossar|netzwerk|klett|seite\s+\d+|kapitel\s+\d+|alle rechte|ernst klett|\d+[a-z]?(\s+üb)?$)/i;
+
+      for (const line of lines) {
+        if (skipRe.test(line)) continue;
+        let parts = null;
+        if (line.includes('  |  ')) {
+          const cols = line.split('  |  ').map(s => s.trim()).filter(Boolean);
+          if (cols.length >= 2) parts = [cols[0], cols[cols.length - 1]];
+        } else if (/\s+[–—-]\s+/.test(line)) {
+          parts = line.split(/\s+[–—-]\s+/);
+        }
+        if (!parts || parts.length < 2) continue;
+
+        let de = parts[0].replace(/\(.*?\)/g, '').trim();
+        let en = parts[1].replace(/\(.*?\)/g, '').trim();
+        if (!de || !en || de.length > 60 || en.length > 80 || /^\d+$/.test(de)) continue;
+
+        let article = '';
+        let plural = '';
+        const artMatch = de.match(/^(der|die|das)\s+(.+)$/i);
+        if (artMatch) {
+          article = artMatch[1].toLowerCase();
+          de = artMatch[2].trim();
+        }
+        const plurMatch = de.match(/^([^,]+),\s*([-\"A-Za-zäöüÄÖÜß]+)$/);
+        if (plurMatch) {
+          de = plurMatch[1].trim();
+          plural = plurMatch[2].trim();
+        }
+        const key = (article + ' ' + de).toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        results.push({
+          id: 'w_' + Math.random().toString(36).slice(2, 9),
+          article,
+          german: de,
+          plural,
+          english: en,
+          type: article ? 'noun' : 'other',
+          example: '',
+          strength: 0, dueAt: 0, seen: 0, correct: 0
+        });
+      }
+      return results;
+    }
+
+    async function extractWithGemini(rawText) {
+      if (!state.geminiKey) {
+        throw new Error('NO_API_KEY');
+      }
+      const prompt = `Extract up to 40 useful unique German vocabulary words from the text below. Return ONLY valid JSON array with objects having keys: "article" ("der"|"die"|"das"|""), "german", "plural", "english", "type" ("noun"|"verb"|"adj"|"phrase"|"other"), "example" (a very simple A1 German sentence).\n\nTEXT:\n${rawText.slice(0, 14000)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) throw new Error('Gemini API error: ' + res.status);
+      const data = await res.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const arr = JSON.parse(text);
+      return arr.map(w => ({
+        id: 'w_' + Math.random().toString(36).slice(2, 9),
+        article: w.article || '',
+        german: (w.german || '').trim(),
+        plural: w.plural || '',
+        english: (w.english || '').trim(),
+        type: w.type || (w.article ? 'noun' : 'other'),
+        example: w.example || '',
+        strength: 0, dueAt: 0, seen: 0, correct: 0
+      })).filter(w => w.german && w.english);
+    }
+
+    async function handlePDFFiles(files) {
+      const status = document.getElementById('upload-status');
+      status.textContent = '⏳ Reading PDF(s)...';
+      try {
+        let allText = '';
+        for (const file of files) {
+          allText += await extractTextFromPDF(file) + '\n';
+        }
+        if (allText.trim().length < 25) {
+          status.textContent = '⚠️ This looks like a scanned PDF with no selectable text. Try a text-based PDF.';
+          return;
+        }
+        let parsed = parsePairsFromText(allText);
+        if (parsed.length < 3) {
+          status.textContent = '✨ No clear word-meaning pairs found. Asking Gemini AI to extract German words...';
+          try {
+            parsed = await extractWithGemini(allText);
+          } catch (err) {
+            if (err.message === 'NO_API_KEY') {
+              status.textContent = '🔑 Add your free Gemini API key in Profile → Settings to extract words from plain German PDFs.';
+            } else {
+              status.textContent = '❌ AI extraction failed: ' + err.message;
+            }
+            return;
+          }
+        }
+        extractedBuffer = parsed.slice(0, 120);
+        renderExtractedReview();
+        status.textContent = `🎉 Found ${extractedBuffer.length} words! Review, edit, or delete before saving.`;
+      } catch (err) {
+        status.textContent = '❌ Could not read PDF: ' + err.message;
+      }
+    }
+
+    function renderExtractedReview() {
+      const box = document.getElementById('extracted-review');
+      const tbody = document.getElementById('extracted-tbody');
+      document.getElementById('extracted-count').textContent = extractedBuffer.length;
+      box.style.display = extractedBuffer.length ? 'block' : 'none';
+      tbody.innerHTML = extractedBuffer.map((w, i) => `
+        <tr>
+          <td><select data-i="${i}" data-f="article" style="width:72px;">
+            <option value="" ${w.article===''?'selected':''}>-</option>
+            <option value="der" ${w.article==='der'?'selected':''}>der</option>
+            <option value="die" ${w.article==='die'?'selected':''}>die</option>
+            <option value="das" ${w.article==='das'?'selected':''}>das</option>
+          </select></td>
+          <td><input type="text" value="${escapeAttr(w.german)}" data-i="${i}" data-f="german" /></td>
+          <td><input type="text" value="${escapeAttr(w.plural)}" data-i="${i}" data-f="plural" style="width:76px;" /></td>
+          <td><input type="text" value="${escapeAttr(w.english)}" data-i="${i}" data-f="english" /></td>
+          <td><input type="text" value="${escapeAttr(w.type)}" data-i="${i}" data-f="type" style="width:80px;" /></td>
+          <td><input type="text" value="${escapeAttr(w.example)}" data-i="${i}" data-f="example" /></td>
+          <td><button class="btn sm pink" data-del="${i}">🗑️</button></td>
+        </tr>`).join('');
+
+      tbody.querySelectorAll('input,select').forEach(el => {
+        el.onchange = () => {
+          extractedBuffer[el.dataset.i][el.dataset.f] = el.value;
+        };
+      });
+      tbody.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          extractedBuffer.splice(Number(btn.dataset.del), 1);
+          renderExtractedReview();
+        };
+      });
+    }
+
+    function escapeAttr(s) {
+      return String(s || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    /* =====================================================================
+       5. SPEECH SYNTHESIS (GERMAN VOICE)
+       ===================================================================== */
+    function speakGerman(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'de-DE';
+      u.rate = 0.92;
+      const deVoice = speechSynthesis.getVoices().find(v => v.lang.startsWith('de'));
+      if (deVoice) u.voice = deVoice;
+      window.speechSynthesis.speak(u);
+    }
+
+    /* =====================================================================
+       6. LESSON & EXERCISE ENGINE
+       ===================================================================== */
+    let activeLesson = null;
+
+    function buildExercises(words) {
+      const all = state.words.length >= 4 ? state.words : SAMPLE_WORDS;
+      const queue = [];
+
+      words.forEach((word, idx) => {
+        const choices = ['de2en', 'en2de', 'listen', 'type', 'flashcard'];
+        if (word.article) choices.push('article');
+        if (word.example && word.example.toLowerCase().includes(word.german.toLowerCase())) choices.push('cloze');
+        const kind = choices[idx % choices.length];
+        queue.push({ word, kind, pool: all });
+      });
+
+      // Add one match-the-pairs exercise if we have at least 4 words
+      if (words.length >= 4) {
+        queue.splice(Math.floor(queue.length / 2), 0, {
+          kind: 'match',
+          pairs: words.slice(0, 4)
+        });
+      }
+      return queue;
+    }
+
+    function startLesson(words, lessonIndex = null) {
+      if (!words.length) return showToast('Add some words first!');
+      activeLesson = {
+        lessonIndex,
+        queue: buildExercises(words),
+        total: 0,
+        done: 0,
+        hearts: 5,
+        correctCount: 0,
+        answeredCount: 0
+      };
+      activeLesson.total = activeLesson.queue.length;
+      document.getElementById('lesson-overlay').classList.add('active');
+      document.getElementById('lesson-mascot').innerHTML = renderMascotSVG('idle');
+      document.getElementById('lesson-tip').textContent = 'Los geht’s! Let’s learn!';
+      renderCurrentExercise();
+    }
+
+    function getDistractors(word, pool, field, count = 3) {
+      const unique = pool
+        .filter(w => w.id !== word.id && w[field] && w[field] !== word[field])
+        .sort(() => Math.random() - 0.5)
+        .slice(0, count);
+      return unique;
+    }
+
+    function renderCurrentExercise() {
+      const fb = document.getElementById('feedback-bar');
+      fb.className = 'feedback-bar';
+      document.getElementById('lesson-hearts').textContent = activeLesson.hearts;
+      const pct = Math.min(100, Math.round((activeLesson.done / Math.max(1, activeLesson.total)) * 100));
+      document.getElementById('lesson-progress').style.width = pct + '%';
+
+      const stage = document.getElementById('exercise-stage');
+      if (!activeLesson.queue.length || activeLesson.hearts <= 0) {
+        finishLesson();
+        return;
+      }
+
+      const ex = activeLesson.queue[0];
+
+      // MATCH THE PAIRS
+      if (ex.kind === 'match') {
+        const left = ex.pairs.map(p => ({ id: p.id, label: (p.article ? p.article + ' ' : '') + p.german }));
+        const right = [...ex.pairs].sort(() => Math.random() - 0.5).map(p => ({ id: p.id, label: p.english }));
+        let selL = null, matched = new Set();
+
+        stage.innerHTML = `
+          <div class="muted" style="font-weight:800;">MATCH THE PAIRS</div>
+          <div class="options-grid two">
+            <div style="display:grid; gap:10px;" id="match-l">
+              ${left.map(x => `<button class="opt-btn" data-id="${x.id}">${x.label}</button>`).join('')}
+            </div>
+            <div style="display:grid; gap:10px;" id="match-r">
+              ${right.map(x => `<button class="opt-btn" data-id="${x.id}">${x.label}</button>`).join('')}
+            </div>
+          </div>`;
+
+        stage.querySelectorAll('#match-l .opt-btn').forEach(b => {
+          b.onclick = () => {
+            if (matched.has(b.dataset.id)) return;
+            stage.querySelectorAll('#match-l .opt-btn').forEach(x => x.classList.remove('selected'));
+            b.classList.add('selected');
+            selL = b;
+            speakGerman(b.textContent);
+          };
+        });
+        stage.querySelectorAll('#match-r .opt-btn').forEach(b => {
+          b.onclick = () => {
+            if (!selL || matched.has(b.dataset.id)) return;
+            if (selL.dataset.id === b.dataset.id) {
+              matched.add(b.dataset.id);
+              selL.classList.remove('selected');
+              selL.classList.add('correct');
+              b.classList.add('correct');
+              selL = null;
+              if (matched.size === ex.pairs.length) {
+                activeLesson.done++;
+                activeLesson.correctCount++;
+                activeLesson.answeredCount++;
+                showFeedback(true, 'Wunderbar!', 'You matched every pair!');
+              }
+            } else {
+              b.classList.add('wrong');
+              setTimeout(() => b.classList.remove('wrong'), 450);
+            }
+          };
+        });
+        return;
+      }
+
+      const w = ex.word;
+      const fullDe = (w.article ? w.article + ' ' : '') + w.german;
+
+      // FLASHCARD FLIP
+      if (ex.kind === 'flashcard') {
+        stage.innerHTML = `
+          <div class="muted" style="font-weight:800;">FLASHCARD — TAP TO FLIP</div>
+          <div class="flashcard" id="fc">
+            <div class="flashcard-inner">
+              <div class="flashcard-face">
+                <div class="prompt-word">${fullDe}</div>
+                ${w.plural ? `<div class="muted">Plural: ${w.plural}</div>` : ''}
+                <button class="btn sm sky" id="fc-speak" style="margin-top:12px;">🔊 Listen</button>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <div class="prompt-word">${w.english}</div>
+                ${w.example ? `<div style="font-weight:700; margin-top:6px;">"${w.example}"</div>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:center;">
+            <button class="btn pink" id="fc-hard">Still learning</button>
+            <button class="btn mint" id="fc-easy">Got it!</button>
+          </div>`;
+        document.getElementById('fc').onclick = (e) => {
+          if (e.target.id === 'fc-speak') return;
+          e.currentTarget.classList.toggle('flipped');
+        };
+        document.getElementById('fc-speak').onclick = () => speakGerman(fullDe);
+        document.getElementById('fc-hard').onclick = () => gradeAnswer(ex, false, fullDe + ' = ' + w.english);
+        document.getElementById('fc-easy').onclick = () => gradeAnswer(ex, true, 'Nice memory!');
+        return;
+      }
+
+      // MULTIPLE CHOICE (DE→EN, EN→DE, LISTEN, ARTICLE)
+      if (ex.kind === 'de2en' || ex.kind === 'en2de' || ex.kind === 'listen' || ex.kind === 'article') {
+        let heading = '', prompt = '', options = [], correctVal = '';
+
+        if (ex.kind === 'de2en') {
+          heading = 'CHOOSE THE ENGLISH MEANING';
+          prompt = fullDe;
+          correctVal = w.english;
+          options = [w, ...getDistractors(w, ex.pool, 'english')].sort(() => Math.random() - 0.5).map(x => x.english);
+        } else if (ex.kind === 'en2de') {
+          heading = 'CHOOSE THE GERMAN WORD';
+          prompt = w.english;
+          correctVal = fullDe;
+          options = [w, ...getDistractors(w, ex.pool, 'german')].sort(() => Math.random() - 0.5)
+            .map(x => (x.article ? x.article + ' ' : '') + x.german);
+        } else if (ex.kind === 'listen') {
+          heading = 'LISTEN & CHOOSE';
+          prompt = '🔊 Tap to play';
+          correctVal = w.english;
+          options = [w, ...getDistractors(w, ex.pool, 'english')].sort(() => Math.random() - 0.5).map(x => x.english);
+        } else {
+          heading = 'PICK THE RIGHT ARTICLE';
+          prompt = '___ ' + w.german;
+          correctVal = w.article;
+          options = ['der', 'die', 'das'];
+        }
+
+        stage.innerHTML = `
+          <div class="muted" style="font-weight:800;">${heading}</div>
+          <div class="row" style="margin:10px 0;">
+            <div class="prompt-word" style="margin:0;">${prompt}</div>
+            <button class="btn sm sky" id="speak-btn">🔊</button>
+          </div>
+          <div class="options-grid ${ex.kind === 'article' ? 'three' : 'two'}">
+            ${options.map(o => `<button class="opt-btn" data-val="${escapeAttr(o)}">${o}</button>`).join('')}
+          </div>`;
+
+        document.getElementById('speak-btn').onclick = () => speakGerman(fullDe);
+        if (ex.kind === 'listen') setTimeout(() => speakGerman(fullDe), 180);
+
+        stage.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.onclick = () => {
+            const ok = btn.dataset.val === correctVal;
+            btn.classList.add(ok ? 'correct' : 'wrong');
+            stage.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+            gradeAnswer(ex, ok, `${fullDe} = ${w.english}`);
+          };
+        });
+        return;
+      }
+
+      // TYPE TRANSLATION / CLOZE
+      const isCloze = ex.kind === 'cloze';
+      const clozeSentence = isCloze ? w.example.replace(new RegExp(w.german, 'i'), '_____') : '';
+      stage.innerHTML = `
+        <div class="muted" style="font-weight:800;">${isCloze ? 'FILL IN THE BLANK' : 'TYPE THE GERMAN WORD'}</div>
+        <div class="prompt-word">${isCloze ? clozeSentence : w.english}</div>
+        ${isCloze ? `<div class="muted" style="margin-bottom:8px;">Hint: ${w.english}</div>` : ''}
+        <input type="text" id="type-ans" placeholder="Type answer..." autocomplete="off" />
+        <div class="row" style="margin-top:12px;">
+          <button class="btn mint" id="check-type-btn">Check Answer</button>
+        </div>`;
+      const input = document.getElementById('type-ans');
+      input.focus();
+      const check = () => {
+        const val = input.value.trim().toLowerCase();
+        const target = w.german.toLowerCase();
+        const ok = val === target || val === fullDe.toLowerCase();
+        gradeAnswer(ex, ok, `Correct: ${fullDe}`);
+      };
+      document.getElementById('check-type-btn').onclick = check;
+      input.onkeydown = (e) => { if (e.key === 'Enter') check(); };
+    }
+
+    function gradeAnswer(ex, ok, detail) {
+      activeLesson.answeredCount++;
+      state.totalAttempts++;
+      if (ok) {
+        activeLesson.correctCount++;
+        state.totalCorrect++;
+        activeLesson.done++;
+        updateWordSRS(ex.word, true);
+        showFeedback(true, 'Richtig! 🎉', detail);
+      } else {
+        activeLesson.hearts = Math.max(0, activeLesson.hearts - 1);
+        updateWordSRS(ex.word, false);
+        // Re-queue wrong word near the end
+        activeLesson.queue.push(ex);
+        showFeedback(false, 'Not quite — keep going!', detail);
+      }
+    }
+
+    function showFeedback(isGood, title, detail) {
+      const fb = document.getElementById('feedback-bar');
+      fb.className = 'feedback-bar show ' + (isGood ? 'good' : 'bad');
+      document.getElementById('feedback-title').textContent = title;
+      document.getElementById('feedback-detail').textContent = detail;
+      document.getElementById('lesson-mascot').innerHTML = renderMascotSVG(isGood ? 'happy' : 'sad');
+      document.getElementById('lesson-tip').textContent = isGood ? 'Super gemacht!' : 'We’ll try this word again soon!';
+    }
+
+    document.getElementById('feedback-next-btn').onclick = () => {
+      activeLesson.queue.shift();
+      renderCurrentExercise();
+    };
+
+    function finishLesson() {
+      const earnedXp = activeLesson.correctCount * 5;
+      state.xp += earnedXp;
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastStudyDate !== today) {
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.streak = state.lastStudyDate === yest ? state.streak + 1 : 1;
+        state.lastStudyDate = today;
+        state.todayXp = 0;
+        if (!state.historyDates.includes(today)) state.historyDates.push(today);
+      }
+      state.todayXp += earnedXp;
+
+      if (activeLesson.lessonIndex !== null && activeLesson.hearts > 0) {
+        if (!state.completedLessons.includes(activeLesson.lessonIndex)) {
+          state.completedLessons.push(activeLesson.lessonIndex);
+        }
+        state.unlockedLessons = Math.max(state.unlockedLessons, activeLesson.lessonIndex + 2);
+      }
+      saveState();
+
+      document.getElementById('feedback-bar').className = 'feedback-bar';
+      document.getElementById('lesson-mascot').innerHTML = renderMascotSVG('celebrate');
+      document.getElementById('lesson-tip').textContent = 'Lesson complete! 🎉';
+      document.getElementById('exercise-stage').innerHTML = `
+        <div style="text-align:center; padding:18px 0;">
+          <div style="font-size:3rem;">🏆</div>
+          <h2>${activeLesson.hearts > 0 ? 'Sehr gut!' : 'Out of hearts — great practice!'}</h2>
+          <p class="muted" style="margin:8px 0 18px;">You earned <strong>+${earnedXp} XP</strong> · Accuracy ${Math.round((activeLesson.correctCount / Math.max(1, activeLesson.answeredCount)) * 100)}%</p>
+          <button class="btn mint" id="finish-home-btn">Back to Path</button>
+        </div>`;
+      if (activeLesson.hearts > 0) launchConfetti();
+      document.getElementById('finish-home-btn').onclick = () => {
+        document.getElementById('lesson-overlay').classList.remove('active');
+        refreshAllUI();
+      };
+    }
+
+    /* =====================================================================
+       7. UI RENDERING & NAVIGATION
+       ===================================================================== */
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === name);
+      });
+      refreshAllUI();
+    }
+
+    function renderSkillPath() {
+      const container = document.getElementById('skill-path');
+      const chunkSize = 8;
+      const chunks = [];
+      for (let i = 0; i < state.words.length; i += chunkSize) {
+        chunks.push(state.words.slice(i, i + chunkSize));
+      }
+      if (!chunks.length) {
+        container.innerHTML = '<div class="muted">Upload a PDF or add words to start your path!</div>';
+        return;
+      }
+      const icons = ['🌱', '🥨', '📚', '☕', '🚲', '🎧', '🏰', '✨'];
+      container.innerHTML = chunks.map((chunk, idx) => {
+        const unlocked = idx < state.unlockedLessons;
+        const done = state.completedLessons.includes(idx);
+        const offset = Math.sin(idx * 1.4) * 65;
+        return `
+          <div class="path-node-wrap" style="transform:translateX(${offset}px)">
+            <button class="path-node ${done ? 'done' : ''} ${!unlocked ? 'locked' : ''}" data-idx="${idx}" ${!unlocked ? 'disabled' : ''}>
+              ${done ? '⭐' : unlocked ? icons[idx % icons.length] : '🔒'}
+            </button>
+            <div class="path-label">Lesson ${idx + 1} (${chunk.length} words)</div>
+          </div>`;
+      }).join('');
+      container.querySelectorAll('.path-node:not(:disabled)').forEach(btn => {
+        btn.onclick = () => startLesson(chunks[Number(btn.dataset.idx)], Number(btn.dataset.idx));
+      });
+    }
+
+    function renderWordBank() {
+      const q = document.getElementById('word-search').value.trim().toLowerCase();
+      const f = document.getElementById('word-filter').value;
+      const filtered = state.words.filter(w => {
+        const lvl = strengthLabel(w.strength || 0);
+        const matchF = f === 'all' || lvl === f;
+        const matchQ = !q || w.german.toLowerCase().includes(q) || w.english.toLowerCase().includes(q);
+        return matchF && matchQ;
+      });
+      document.getElementById('word-total').textContent = state.words.length;
+      document.getElementById('word-bank-tbody').innerHTML = filtered.map(w => {
+        const lvl = strengthLabel(w.strength || 0);
+        return `
+          <tr>
+            <td>${w.article ? `<span class="tag ${w.article}">${w.article}</span> ` : ''}<strong>${w.german}</strong></td>
+            <td>${w.english}</td>
+            <td class="muted">${w.plural || '—'} · ${w.type || 'word'}</td>
+            <td><span class="tag ${lvl}">${lvl}</span></td>
+            <td><button class="btn sm ghost" data-speak="${escapeAttr((w.article?w.article+' ':'')+w.german)}">🔊</button></td>
+          </tr>`;
+      }).join('');
+      document.querySelectorAll('[data-speak]').forEach(b => b.onclick = () => speakGerman(b.dataset.speak));
+    }
+
+    function refreshAllUI() {
+      const level = Math.floor(state.xp / 100) + 1;
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-xp').textContent = state.xp;
+      document.getElementById('stat-level').textContent = level;
+      document.getElementById('goal-progress').textContent = `${state.todayXp} / ${state.goal}`;
+      document.getElementById('due-count').textContent = getDueWords().length;
+      document.getElementById('home-mascot').innerHTML = renderMascotSVG('idle');
+
+      // Review counts
+      const counts = { new: 0, learning: 0, familiar: 0, mastered: 0 };
+      state.words.forEach(w => counts[strengthLabel(w.strength || 0)]++);
+      document.getElementById('rev-new').textContent = counts.new;
+      document.getElementById('rev-learning').textContent = counts.learning;
+      document.getElementById('rev-familiar').textContent = counts.familiar;
+      document.getElementById('rev-mastered').textContent = counts.mastered;
+
+      // Profile stats
+      document.getElementById('prof-xp').textContent = state.xp;
+      document.getElementById('prof-streak').textContent = state.streak;
+      document.getElementById('prof-learned').textContent = counts.familiar + counts.mastered;
+      document.getElementById('prof-acc').textContent = state.totalAttempts
+        ? Math.round((state.totalCorrect / state.totalAttempts) * 100) + '%'
+        : '0%';
+      document.getElementById('goal-input').value = state.goal;
+      document.getElementById('gemini-key-input').value = state.geminiKey || '';
+
+      // 28-day streak calendar
+      const cal = document.getElementById('streak-calendar');
+      cal.innerHTML = Array.from({ length: 28 }, (_, i) => {
+        const d = new Date(Date.now() - (27 - i) * 86400000);
+        const key = d.toISOString().slice(0, 10);
+        return `<div class="cal-day ${state.historyDates.includes(key) ? 'hit' : ''}">${d.getDate()}</div>`;
+      }).join('');
+
+      renderSkillPath();
+      renderWordBank();
+    }
+
+    /* =====================================================================
+       8. EVENT WIRING
+       ===================================================================== */
+    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchView(b.dataset.view));
+
+    document.getElementById('theme-toggle').onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = state.theme;
+      document.getElementById('theme-toggle').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      saveState();
+    };
+    if (state.theme === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+      document.getElementById('theme-toggle').textContent = '☀️';
+    }
+
+    document.getElementById('open-upload-btn').onclick = () => {
+      document.getElementById('upload-panel').style.display = 'block';
+    };
+    document.getElementById('close-upload-btn').onclick = () => {
+      document.getElementById('upload-panel').style.display = 'none';
+    };
+
+    const dz = document.getElementById('dropzone');
+    const pdfInput = document.getElementById('pdf-input');
+    dz.onclick = () => pdfInput.click();
+    dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('dragover'); };
+    dz.ondragleave = () => dz.classList.remove('dragover');
+    dz.ondrop = (e) => {
+      e.preventDefault(); dz.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handlePDFFiles(e.dataTransfer.files);
+    };
+    pdfInput.onchange = () => { if (pdfInput.files.length) handlePDFFiles(pdfInput.files); };
+
+    document.getElementById('add-extracted-row').onclick = () => {
+      extractedBuffer.unshift({ id: 'w_' + Math.random().toString(36).slice(2, 9), article: '', german: '', plural: '', english: '', type: 'noun', example: '', strength: 0, dueAt: 0, seen: 0, correct: 0 });
+      renderExtractedReview();
+    };
+    document.getElementById('save-extracted-btn').onclick = () => {
+      const valid = extractedBuffer.filter(w => w.german.trim() && w.english.trim());
+      state.words.push(...valid);
+      extractedBuffer = [];
+      saveState();
+      document.getElementById('extracted-review').style.display = 'none';
+      document.getElementById('upload-panel').style.display = 'none';
+      showToast(`Added ${valid.length} words to your Word Bank!`);
+      refreshAllUI();
+    };
+
+    document.getElementById('daily-review-btn').onclick = () => startLesson(getDueWords(), null);
+    document.getElementById('start-review-btn').onclick = () => startLesson(getDueWords(), null);
+    document.getElementById('exit-lesson-btn').onclick = () => {
+      document.getElementById('lesson-overlay').classList.remove('active');
+      document.getElementById('feedback-bar').className = 'feedback-bar';
+      refreshAllUI();
+    };
+
+    document.getElementById('word-search').oninput = renderWordBank;
+    document.getElementById('word-filter').onchange = renderWordBank;
+
+    document.getElementById('open-add-word-btn').onclick = () => document.getElementById('add-word-form').style.display = 'block';
+    document.getElementById('cancel-add-word').onclick = () => document.getElementById('add-word-form').style.display = 'none';
+    document.getElementById('confirm-add-word').onclick = () => {
+      const german = document.getElementById('new-german').value.trim();
+      const english = document.getElementById('new-english').value.trim();
+      if (!german || !english) return showToast('Enter both German and English!');
+      state.words.unshift({
+        id: 'w_' + Math.random().toString(36).slice(2, 9),
+        article: document.getElementById('new-article').value,
+        german,
+        plural: document.getElementById('new-plural').value.trim(),
+        english,
+        type: document.getElementById('new-type').value,
+        example: document.getElementById('new-example').value.trim(),
+        strength: 0, dueAt: 0, seen: 0, correct: 0
+      });
+      saveState();
+      document.getElementById('add-word-form').style.display = 'none';
+      showToast('Word added!');
+      refreshAllUI();
+    };
+
+    document.getElementById('clear-words-btn').onclick = () => {
+      if (confirm('Reset your Word Bank back to the built-in sample words?')) {
+        state.words = [...SAMPLE_WORDS];
+        state.unlockedLessons = 1;
+        state.completedLessons = [];
+        saveState();
+        refreshAllUI();
+      }
+    };
+
+    document.getElementById('save-settings-btn').onclick = () => {
+      state.goal = Math.max(10, Number(document.getElementById('goal-input').value) || 20);
+      state.geminiKey = document.getElementById('gemini-key-input').value.trim();
+      saveState();
+      showToast('Settings saved locally!');
+      refreshAllUI();
+    };
+
+    // Initial boot
+    refreshAllUI();
+  </script>
+</body>
+</html>
